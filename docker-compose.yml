@@ -1,0 +1,96 @@
+name: fairground
+
+x-node: &node
+  image: node:22-alpine
+  working_dir: /app
+  user: node
+  volumes:
+    - ./:/app
+  environment: &node-env
+    NODE_ENV: development
+    PORT: "4000"
+    DATABASE_URL: postgres://fairground:fairground@postgres:5432/fairground
+    REDIS_URL: redis://redis:6379/0
+    TEST_DATABASE_URL: postgres://fairground:fairground@postgres:5432/fairground_test
+    TEST_REDIS_URL: redis://redis:6379/1
+    JWT_SECRET: dev-only-secret-change-me-please
+    CORS_ORIGIN: http://localhost:5173
+    LOG_LEVEL: info
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fairground
+      POSTGRES_PASSWORD: fairground
+      POSTGRES_DB: fairground
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fairground -d fairground"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # One-shot: install workspace deps into the bind-mounted repo.
+  install:
+    <<: *node
+    command: npm install --no-audit --no-fund
+
+  # One-shot: apply migrations and seed demo data (idempotent).
+  migrate:
+    <<: *node
+    command: npm run db:setup
+    depends_on:
+      install:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *node
+    command: npm run dev:api
+    ports:
+      - "4000:4000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *node
+    command: npm run dev:worker
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  web:
+    <<: *node
+    command: npm run dev:web
+    environment:
+      <<: *node-env
+      VITE_PROXY_TARGET: http://api:4000
+    ports:
+      - "5173:5173"
+    depends_on:
+      install:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:

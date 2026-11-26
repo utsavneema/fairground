@@ -1,0 +1,21 @@
+{
+  "name": "fairground",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Realtime, provably-fair betting platform (play money): queue-driven crash rounds, dice, Ajv everywhere.",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "dev:api": "npm run dev -w @fairground/api",
+    "dev:worker": "npm run dev:worker -w @fairground/api",
+    "dev:web": "npm run dev -w @fairground/web",
+    "db:setup": "npm run db:setup -w @fairground/api"
+  }
+}

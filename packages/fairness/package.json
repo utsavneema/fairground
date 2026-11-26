@@ -1,0 +1,19 @@
+{
+  "name": "@fairground/fairness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Isomorphic provably-fair game maths shared by the server and the browser verifier.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.4.0"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.1"
+  }
+}
