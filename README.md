@@ -11,9 +11,10 @@ backend engineering and game logic. **Play money only** — no payments, deposit
 docker compose up        # → http://localhost:5173   (API on :4000)
 ```
 
-Demo logins: `alice / password123`, `bob / password123`, `admin / admin12345`.
+<!-- Demo logins: `alice / password123`, `bob / password123`, `admin / admin12345`. -->
 
-**Demo video:** [docs/media/demo.mp4](docs/media/demo.mp4) — a 37-second walkthrough: a live Surge round with other players betting, a manual cash-out, the crash, in-browser verification of that round, and a few dice rolls.
+## 🎥 Project Demo
+https://github.com/user-attachments/assets/35d98609-a4f9-4bc9-92c6-869f04c90b3f
 
 ---
 
